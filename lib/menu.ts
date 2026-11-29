@@ -20,9 +20,9 @@ export const CATEGORIES: { id: CategoryId; title: string; emoji: string }[] = [
 ];
 
 export const PRODUCTS: Product[] = [
-  { id: "lavash", name: "Lavash", category: "promo", image: "/products/lavash-fon3.jpg", description: "Go'shtli lavash: fri, bodring va pomidor bilan. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
-  { id: "haggi", name: "Haggi", category: "promo", image: "/products/haggi-fon3.jpg", description: "Qarsildoq nonda donar go'sht, bodring va sous. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
-  { id: "doner", name: "Doner", category: "promo", image: "/products/doner-fon3.jpg", description: "Grilda qizartirilgan nonda donar go'sht va pomidor. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
+  { id: "lavash", name: "Lavash", category: "promo", image: "/products/lavash.webp", description: "Go'shtli lavash: fri, bodring va pomidor bilan. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
+  { id: "haggi", name: "Haggi", category: "promo", image: "/products/haggi.webp", description: "Qarsildoq nonda donar go'sht, bodring va sous. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
+  { id: "doner", name: "Doner", category: "promo", image: "/products/doner.webp", description: "Grilda qizartirilgan nonda donar go'sht va pomidor. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
 
   { id: "burger-classic", name: "Classic", category: "burger", image: "/products/burger-classic.jpg", description: "Suvli kotlet, yangi salat bargi va maxsus sous", hit: true, variants: [{ label: "", price: 32000 }] },
   { id: "cheeseburger", name: "Cheeseburger", category: "burger", image: "/products/cheeseburger.jpg", description: "Kotlet, cheddar pishlog'i, bodring va salat", variants: [{ label: "", price: 36000 }] },
@@ -43,9 +43,9 @@ export const PRODUCTS: Product[] = [
   { id: "strips", name: "Strips", category: "snack", image: "/products/strips.jpg", description: "Achchiq qarsildoq tovuq stripslari", variants: [{ label: "3 ta", price: 22000 }, { label: "5 ta", price: 32000 }] },
 
   { id: "coca-cola", name: "Coca-Cola", category: "drink", image: "/products/cola.jpg", description: "Muzdek klassik Coca-Cola", variants: [{ label: "0,5 L", price: 10000 }, { label: "1 L", price: 16000 }, { label: "1,5 L", price: 20000 }] },
-  { id: "fanta", name: "Fanta", category: "drink", image: "/products/fanta-2025.jpg", description: "Apelsinli muzdek Fanta", variants: [{ label: "0,5 L", price: 10000 }, { label: "1 L", price: 16000 }, { label: "1,5 L", price: 20000 }] },
+  { id: "fanta", name: "Fanta", category: "drink", image: "/products/fanta.webp", description: "Apelsinli muzdek Fanta", variants: [{ label: "0,5 L", price: 10000 }, { label: "1 L", price: 16000 }, { label: "1,5 L", price: 20000 }] },
   { id: "fusetea", name: "FuseTea", category: "drink", image: "/products/fusetea.jpg", description: "Sovuq choy, shaftoli ta'mi bilan", variants: [{ label: "0,5 L", price: 10000 }, { label: "1 L", price: 16000 }, { label: "1,5 L", price: 20000 }] },
-  { id: "chortoq", name: "Chortoq", category: "drink", image: "/products/chortoq-033.jpg", description: "Chortoq gazlangan mineral suvi", variants: [{ label: "0,33 L", price: 15000 }] },
+  { id: "chortoq", name: "Chortoq", category: "drink", image: "/products/chortoq.webp", description: "Chortoq gazlangan mineral suvi", variants: [{ label: "0,33 L", price: 15000 }] },
 
   { id: "mayonez", name: "Mayonez", category: "sauce", image: "/products/mayonez.jpg", description: "Kichik idishda qaymoqsimon mayonez", variants: [{ label: "", price: 4000 }] },
   { id: "ketchup", name: "Ketchup", category: "sauce", image: "/products/ketchup.jpg", description: "Kichik idishda pomidorli ketchup", variants: [{ label: "", price: 4000 }] },

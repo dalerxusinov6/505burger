@@ -7,7 +7,7 @@ export type Banner = {
 
 export const BANNERS: Banner[] = [
   {
-    image: "/banners/aksiya-2plus1-v6.jpg",
+    image: "/banners/aksiya-2plus1-v7.jpg",
     alt: "2+1 aksiya: 2 ta oling — 3-chisi sovg'a! Lavash, Haggi va Doner, har biri 40 000 so'm.",
     href: "#cat-promo",
   },
