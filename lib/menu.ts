@@ -20,9 +20,9 @@ export const CATEGORIES: { id: CategoryId; title: string; emoji: string }[] = [
 ];
 
 export const PRODUCTS: Product[] = [
-  { id: "lavash", name: "Lavash", category: "promo", image: "/products/lavash-fon2.jpg", description: "Go'shtli lavash: fri, bodring va pomidor bilan. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
-  { id: "haggi", name: "Haggi", category: "promo", image: "/products/haggi-fon2.jpg", description: "Qarsildoq nonda donar go'sht, bodring va sous. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
-  { id: "doner", name: "Doner", category: "promo", image: "/products/doner-fon2.jpg", description: "Grilda qizartirilgan nonda donar go'sht va pomidor. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
+  { id: "lavash", name: "Lavash", category: "promo", image: "/products/lavash-fon3.jpg", description: "Go'shtli lavash: fri, bodring va pomidor bilan. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
+  { id: "haggi", name: "Haggi", category: "promo", image: "/products/haggi-fon3.jpg", description: "Qarsildoq nonda donar go'sht, bodring va sous. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
+  { id: "doner", name: "Doner", category: "promo", image: "/products/doner-fon3.jpg", description: "Grilda qizartirilgan nonda donar go'sht va pomidor. 2 ta oling — 3-chisi sovg'a!", variants: [{ label: "", price: 40000 }] },
 
   { id: "burger-classic", name: "Classic", category: "burger", image: "/products/burger-classic.jpg", description: "Suvli kotlet, yangi salat bargi va maxsus sous", hit: true, variants: [{ label: "", price: 32000 }] },
   { id: "cheeseburger", name: "Cheeseburger", category: "burger", image: "/products/cheeseburger.jpg", description: "Kotlet, cheddar pishlog'i, bodring va salat", variants: [{ label: "", price: 36000 }] },

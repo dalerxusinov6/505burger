@@ -6,7 +6,7 @@ import Link from "next/link";
 import { displayName, formatSum, type Product } from "@/lib/menu";
 import { flyToCart } from "@/lib/flyToCart";
 import { isTwoPlusOne } from "@/lib/promo";
-import { Plus } from "./icons";
+import { Flame, Plus } from "./icons";
 import { Stepper, useShop } from "./Shop";
 
 export default function ProductCard({ p }: { p: Product }) {
@@ -28,7 +28,7 @@ export default function ProductCard({ p }: { p: Product }) {
     <article className={`card ${out ? "card--out" : ""}`}>
       <Link href={href} className="card__img" ref={photo} aria-label={name}>
         <Image src={p.image} alt={name} fill sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 280px" />
-        {isTwoPlusOne(p.id) && <span className="card__promo">2+1</span>}
+        {isTwoPlusOne(p.id) && <span className="card__promo"><Flame size={12} strokeWidth={2.6} aria-hidden /> 2+1</span>}
         {out && <span className="card__out">Tugagan</span>}
       </Link>
       <div className="card__body">

@@ -7,7 +7,7 @@ export type Banner = {
 
 export const BANNERS: Banner[] = [
   {
-    image: "/banners/aksiya-2plus1-v4.jpg",
+    image: "/banners/aksiya-2plus1-v6.jpg",
     alt: "2+1 aksiya: 2 ta oling — 3-chisi sovg'a! Lavash, Haggi va Doner, har biri 40 000 so'm.",
     href: "#cat-promo",
   },
@@ -32,17 +32,17 @@ export const BANNERS: Banner[] = [
     href: "/product/hotlet-mix",
   },
   {
-    image: "/banners/lavash-v4.jpg",
+    image: "/banners/lavash-v6.jpg",
     alt: "Lavash — 40 000 so'm. 2 ta oling — 3-chisi sovg'a!",
     href: "/product/lavash",
   },
   {
-    image: "/banners/haggi-v4.jpg",
+    image: "/banners/haggi-v6.jpg",
     alt: "Haggi — 40 000 so'm. 2 ta oling — 3-chisi sovg'a!",
     href: "/product/haggi",
   },
   {
-    image: "/banners/doner-v4.jpg",
+    image: "/banners/doner-v6.jpg",
     alt: "Doner — 40 000 so'm. 2 ta oling — 3-chisi sovg'a!",
     href: "/product/doner",
   },
