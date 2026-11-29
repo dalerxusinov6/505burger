@@ -11,7 +11,7 @@ import { getWebApp } from "@/lib/telegramClient";
 import { CONTACT, phonePretty } from "@/lib/contact";
 import { isOpenNow, pickupSlots } from "@/lib/pickup";
 import { DEFAULT_SETTINGS, hoursLabel, type ShopSettings } from "@/lib/settings";
-import { FIRST_ORDER_LABEL, firstOrderDiscount, twoPlusOneDiscount } from "@/lib/promo";
+import { FIRST_ORDER_LABEL, LAVASH_ID, firstOrderDiscount, lavashGiftLabel, twoPlusOne } from "@/lib/promo";
 import {
   ArrowLeft,
   Banknote,
@@ -50,6 +50,7 @@ type Point = { lat: number; lng: number };
 type PlacedOrder = { orderNo: number; total: number; pickupTime?: string };
 
 type Line = { key: string; p: Product; variant: number; qty: number; sum: number };
+type GiftLine = Pick<Line, "p" | "qty">;
 
 type ShopCtx = {
   cart: Cart;
@@ -190,8 +191,14 @@ export default function Shop({ children }: { children: React.ReactNode }) {
         .filter((l): l is Line => l !== null),
     [cart],
   );
-  const count = lines.reduce((s, l) => s + l.qty, 0);
-  const promoOff = twoPlusOneDiscount(lines.map((l) => ({ id: l.p.id, price: l.p.variants[l.variant].price, qty: l.qty })));
+  const { lavashGiftQty, discount: promoOff } = twoPlusOne(
+    lines
+      .filter((l) => !settings.stopList.includes(l.p.id))
+      .map((l) => ({ id: l.p.id, price: l.p.variants[l.variant].price, qty: l.qty })),
+  );
+  const lavash = lines.find((l) => l.p.id === LAVASH_ID)?.p;
+  const gift = lavash && lavashGiftQty > 0 ? { p: lavash, qty: lavashGiftQty } : null;
+  const count = lines.reduce((s, l) => s + l.qty, 0) + (gift?.qty ?? 0);
   const total = lines.reduce((s, l) => s + l.sum, 0) - promoOff;
 
   const ctx = useMemo(
@@ -251,12 +258,13 @@ export default function Shop({ children }: { children: React.ReactNode }) {
           <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             {sheet === "contact" && <ContactView onClose={() => setSheet("none")} />}
             {sheet === "cart" && (
-              <CartView soldOutIds={settings.stopList} lines={lines} total={total} promoOff={promoOff} change={change} onClose={() => setSheet("none")} onNext={() => setSheet("checkout")} />
+              <CartView soldOutIds={settings.stopList} lines={lines} gift={gift} total={total} promoOff={promoOff} change={change} onClose={() => setSheet("none")} onNext={() => setSheet("checkout")} />
             )}
             {sheet === "checkout" && (
               <Checkout
                 settings={settings}
                 lines={lines}
+                gift={gift}
                 total={total}
                 promoOff={promoOff}
                 onBack={() => setSheet("cart")}
@@ -308,6 +316,7 @@ export function Stepper({ qty, onMinus, onPlus, big }: { qty: number; onMinus: (
 function CartView({
   soldOutIds,
   lines,
+  gift,
   total,
   promoOff,
   change,
@@ -315,6 +324,7 @@ function CartView({
   onNext,
 }: {
   lines: Line[];
+  gift: GiftLine | null;
   total: number;
   promoOff: number;
   change: (k: string, d: number) => void;
@@ -355,6 +365,18 @@ function CartView({
                 <Stepper qty={l.qty} onMinus={() => change(l.key, -1)} onPlus={() => change(l.key, 1)} />
               </li>
             ))}
+            {gift && (
+              <li className="line">
+                <div className="line__img">
+                  <Image src={gift.p.image} alt="" fill sizes="64px" />
+                </div>
+                <div className="line__info">
+                  <b>{gift.p.name}</b>
+                  <span className="line__gift">{lavashGiftLabel(gift.qty)}</span>
+                </div>
+                <b>{formatSum(0)}</b>
+              </li>
+            )}
           </ul>
           <div className="sheet__foot">
             {promoOff > 0 && (
@@ -380,6 +402,7 @@ function CartView({
 function Checkout({
   settings,
   lines,
+  gift,
   total,
   promoOff,
   onBack,
@@ -387,6 +410,7 @@ function Checkout({
   onContact,
 }: {
   lines: Line[];
+  gift: GiftLine | null;
   total: number;
   promoOff: number;
   onBack: () => void;
@@ -776,6 +800,12 @@ function Checkout({
               <span>{formatSum(l.sum)}</span>
             </div>
           ))}
+          {gift && (
+            <div>
+              <span>{gift.p.name} ({lavashGiftLabel(gift.qty)})</span>
+              <span>{formatSum(0)}</span>
+            </div>
+          )}
           {promoOff > 0 && (
             <div className="summary__discount">
               <span>2+1 aksiya (sovg&apos;a)</span>

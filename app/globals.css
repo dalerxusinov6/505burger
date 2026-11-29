@@ -234,6 +234,7 @@ svg { flex: none; }
 .line__info { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .line__info b { font-weight: 700; font-size: 15px; }
 .line__info span { color: var(--ink-2); font-weight: 500; font-size: 14px; }
+.line__info .line__gift { color: #14602b; font-weight: 700; }
 .line .stepper { height: 38px; animation: none; }
 .line .stepper button { width: 34px; }
 

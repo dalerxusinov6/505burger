@@ -5,7 +5,7 @@ import { describeSlot, isOpenNow } from "@/lib/pickup";
 import { getSettings } from "@/lib/settingsServer";
 import { hoursLabel } from "@/lib/settings";
 import { saveOrder } from "@/lib/orderLog";
-import { FIRST_ORDER_LABEL, firstOrderDiscount, twoPlusOneDiscount } from "@/lib/promo";
+import { FIRST_ORDER_LABEL, LAVASH_ID, firstOrderDiscount, lavashGiftLabel, twoPlusOne } from "@/lib/promo";
 import { CONTACT } from "@/lib/contact";
 import { quoteDelivery } from "@/lib/yandexDelivery";
 import { addSubscriber, hasOrderedBefore, markOrdered, nextOrderNumber, saveProfile } from "@/lib/store";
@@ -90,7 +90,11 @@ export async function POST(req: Request) {
     priced.push({ id: p.id, price: v.price, qty });
   }
   if (!lines.length) return bad("Savat bo'sh");
-  const promoOff = twoPlusOneDiscount(priced);
+  const { lavashGiftQty, discount: promoOff } = twoPlusOne(priced);
+  const lavash = findProduct(LAVASH_ID);
+  if (lavash && lavashGiftQty > 0) {
+    lines.push({ title: `${lavash.name} (${lavashGiftLabel(lavashGiftQty)})`, qty: lavashGiftQty, sum: 0 });
+  }
   const total = lines.reduce((s, l) => s + l.sum, 0) - promoOff;
 
   const tgUser = body.initData ? verifyInitData(body.initData) : null;
