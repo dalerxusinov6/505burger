@@ -7,7 +7,7 @@ import { isAdminId } from "@/lib/admin";
 import { CAMPAIGNS, SLOT_INFO, type Slot } from "@/lib/campaigns";
 import { sendCampaign } from "@/lib/notify";
 import { rememberUser, usersReport } from "@/lib/botUsers";
-import { TOPICS, ensureTopics } from "@/lib/ordersChat";
+import { TOPICS, ensureTopics, ordersChatId, topicId } from "@/lib/ordersChat";
 import { kvSet } from "@/lib/store";
 import { CONTACT, phonePretty } from "@/lib/contact";
 import { BOT_WELCOME_IMAGE } from "@/lib/banners";
@@ -56,7 +56,19 @@ async function onMessage(m: NonNullable<Update["message"]>, url: string) {
   const text = (m.text ?? "").trim();
   const cmd = text.split(/[\s@]/)[0];
 
-  if (cmd === "/topics" && m.chat.type === "supergroup") {
+  if (cmd === "/pickuptopic" && m.chat.type === "supergroup" &&
+    String(m.chat.id) === process.env.TELEGRAM_PICKUP_CHAT_ID) {
+    const thread = await topicId(String(m.chat.id), "pickup");
+    await tg("sendMessage", {
+      chat_id: m.chat.id,
+      ...(thread ? { message_thread_id: thread } : {}),
+      text: thread ? "Olib ketish buyurtmalari shu topicga tushadi." : "Bot uchun topic ochish ruxsatini tekshiring.",
+    });
+    return;
+  }
+
+  if (cmd === "/topics" && m.chat.type === "supergroup" &&
+    String(m.chat.id) !== process.env.TELEGRAM_PICKUP_CHAT_ID) {
     await kvSet("orders_chat_id", m.chat.id).catch(() => {});
     const ids = await ensureTopics(String(m.chat.id));
     const ok = Object.values(ids).every(Boolean);
@@ -156,11 +168,16 @@ async function onMessage(m: NonNullable<Update["message"]>, url: string) {
 
 async function onCallback(q: NonNullable<Update["callback_query"]>) {
   const [kind, status, orderNo, chatId] = (q.data ?? "").split(":");
-  if (kind !== "s" || !q.message) {
+  if (kind !== "s" || !q.message || !["accepted", "delivering", "delivered", "cancelled"].includes(status)) {
     await tg("answerCallbackQuery", { callback_query_id: q.id });
     return;
   }
-  await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Holat yangilandi" }).catch(() => {});
+  const groupIds = await Promise.all([ordersChatId(), ordersChatId("pickup")]);
+  if (!groupIds.includes(String(q.message.chat.id))) {
+    await tg("answerCallbackQuery", { callback_query_id: q.id });
+    return;
+  }
+  await tg("answerCallbackQuery", { callback_query_id: q.id }).catch(() => {});
   await applyStatus({
     orderNo,
     status: status as OrderStatus,

@@ -13,7 +13,8 @@ export const TOPICS: Record<TopicKind, { name: string; color: number }> = {
 
 const CHAT_KEY = "orders_chat_id";
 
-export const ordersChatId = async (): Promise<string | null> =>
+export const ordersChatId = async (kind?: TopicKind): Promise<string | null> =>
+  (kind === "pickup" && process.env.TELEGRAM_PICKUP_CHAT_ID) ||
   (await kvGet(CHAT_KEY).catch(() => null)) || process.env.TELEGRAM_ORDERS_CHAT_ID || null;
 
 // When a basic group becomes a supergroup (e.g. topics turned on) Telegram gives it a new id.
@@ -29,6 +30,10 @@ const topicKey = (chatId: string, kind: TopicKind) => `topic:${chatId}:${kind}`;
 
 /** Thread id for a topic; creates the topic when the group has topics on. undefined → no topics. */
 export const topicId = async (chatId: string, kind: TopicKind): Promise<number | undefined> => {
+  if (kind === "pickup" && chatId === process.env.TELEGRAM_PICKUP_CHAT_ID) {
+    const configured = Number(process.env.TELEGRAM_PICKUP_TOPIC_ID);
+    if (Number.isSafeInteger(configured) && configured > 0) return configured;
+  }
   const saved = await kvGet(topicKey(chatId, kind)).catch(() => null);
   if (saved) return Number(saved) || undefined;
   try {
@@ -58,15 +63,16 @@ export const sendToOrders = async <T>(
   payload: Record<string, unknown>,
   kind?: TopicKind,
 ): Promise<{ result: T; chatId: string; threadId?: number }> => {
-  let chatId = await ordersChatId();
+  let chatId = await ordersChatId(kind);
   if (!chatId) throw new Error("orders chat not configured");
   for (let attempt = 0; attempt < 2; attempt++) {
-    // a new topic needs "Manage topics"; without it, pickup orders go to the free-delivery topic
-    const threadId = kind ? (await topicId(chatId, kind)) ?? (kind === "pickup" ? await topicId(chatId, "free") : undefined) : undefined;
+    const threadId = kind ? await topicId(chatId, kind) : undefined;
+    if (kind === "pickup" && !threadId) throw new Error("Pickup topic unavailable");
     try {
       const result = await tg<T>(method, { ...payload, chat_id: chatId, ...(threadId ? { message_thread_id: threadId } : {}) });
       return { result, chatId, threadId };
     } catch (e) {
+      if (kind === "pickup" && process.env.TELEGRAM_PICKUP_CHAT_ID) throw e;
       const migrated = await rememberMigration(e);
       if (!migrated || attempt) throw e;
       chatId = migrated;

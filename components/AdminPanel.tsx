@@ -30,7 +30,7 @@ type State = { settings: ShopSettings; orders: OrderRecord[]; me: string };
 
 const STATUS_TEXT: Record<OrderRecord["status"], string> = {
   new: "Yangi",
-  accepted: "Qabul qilindi",
+  accepted: "Tayyorlanmoqda",
   delivering: "Yo'lda",
   delivered: "Yetkazildi",
   cancelled: "Bekor qilindi",
@@ -283,17 +283,17 @@ function OrderCard({ o, onChanged, flash }: { o: OrderRecord; onChanged: () => v
       ? [["accepted", "Qabul qilish"]]
       : o.status === "accepted"
         ? pickup
-          ? [["delivered", "Olib ketildi"]]
+          ? [["delivering", "Olib ketishga tayyor"]]
           : [["delivering", "Yo'lga chiqdi"]]
         : o.status === "delivering"
-          ? [["delivered", "Yetkazildi"]]
+          ? [["delivered", pickup ? "Topshirildi" : "Yetkazildi"]]
           : [];
 
   return (
     <article className={`ord ord--${o.status}`}>
       <header className="ord__head">
         <b className="ord__no">#{o.no}</b>
-        <span className={`ord__status st--${o.status}`}>{STATUS_TEXT[o.status]}</span>
+        <span className={`ord__status st--${o.status}`}>{pickup && o.status === "delivering" ? "Olib ketishga tayyor" : pickup && o.status === "delivered" ? "Topshirildi" : STATUS_TEXT[o.status]}</span>
         <span className="ord__time">{ago(o.createdAt)}</span>
       </header>
 

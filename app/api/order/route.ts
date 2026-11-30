@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { findProduct, formatSum, itemTitle } from "@/lib/menu";
 import { MAX_RADIUS_KM, STORE, formatKm, type DeliveryQuote } from "@/lib/delivery";
@@ -140,15 +141,16 @@ export async function POST(req: Request) {
     .filter((l) => l !== null)
     .join("\n");
 
-  const groupId = await ordersChatId();
+  const topic = pickup ? "pickup" : delivery?.zone === "free" ? "free" : "yandex";
+  const groupId = await ordersChatId(topic);
   if (!botEnabled() || !groupId) {
     if (process.env.VERCEL) return bad("Bot sozlanmagan. Administrator bilan bog'laning.", 503);
     console.log("[order:dev] Bot sozlanmagan, buyurtma faqat logga yozildi:\n" + text);
     return NextResponse.json({ ok: true, orderNo, total, discount, deliveryFee: fee, grandTotal, pickupTime, dev: true });
   }
 
+  const trackingToken = randomBytes(24).toString("hex");
   try {
-    const topic = pickup ? "pickup" : delivery?.zone === "free" ? "free" : "yandex";
     const sent = await sendToOrders<{ message_id: number }>(
       "sendMessage",
       {
@@ -192,6 +194,8 @@ export async function POST(req: Request) {
       comment: comment || undefined,
       payment,
       status: "new",
+      trackingToken,
+      scheduledPickupAt: pickup && body.pickupSlot !== "asap" ? Date.parse(body.pickupSlot!.replace(" ", "T") + ":00+05:00") : undefined,
       msg: { chatId: sent.chatId, messageId: sent.result.message_id, threadId: sent.threadId },
     }).catch((e) => console.warn("order log failed", e));
   } catch (e) {
@@ -212,11 +216,11 @@ export async function POST(req: Request) {
       chat_id: tgUser.id,
       parse_mode: "HTML",
       link_preview_options: { is_disabled: true },
-      text: `🔥 Buyurtmangiz <b>#${orderNo}</b> qabul qilindi!\n\n${lines
+      text: `🔥 Buyurtmangiz <b>#${orderNo}</b> yuborildi. Tasdiqlanishini kuting.\n\n${lines
         .map((l) => `• ${escapeHtml(l.title)} × ${l.qty}`)
         .join("\n")}\n\n${howLine}${discount ? `\n🎁 Birinchi buyurtma chegirmasi: −${formatSum(discount)}` : ""}\n💰 Jami: <b>${formatSum(grandTotal)}</b>\nOperatorimiz tez orada siz bilan bog'lanadi.`,
     }).catch(() => {});
   }
 
-  return NextResponse.json({ ok: true, orderNo, total, discount, deliveryFee: fee, grandTotal, pickupTime });
+  return NextResponse.json({ ok: true, orderNo, total, discount, deliveryFee: fee, grandTotal, pickupTime, trackingToken });
 }

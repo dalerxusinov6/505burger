@@ -20,6 +20,7 @@ import {
   Check,
   CircleAlert,
   Clock,
+  ClipboardList,
   CreditCard,
   Headset,
   Footprints,
@@ -45,9 +46,9 @@ const YandexMap = dynamic(() => import("./YandexMap"), {
 export const BOT_USERNAME = process.env.NEXT_PUBLIC_BOT_USERNAME ?? "";
 
 type Cart = Record<string, number>; // "productId:variantIndex" -> qty
-type Sheet = "none" | "cart" | "checkout" | "success" | "contact";
+type Sheet = "orders" | "none" | "cart" | "checkout" | "success" | "contact";
 type Point = { lat: number; lng: number };
-type PlacedOrder = { orderNo: number; total: number; pickupTime?: string };
+type PlacedOrder = { trackingToken?: string; orderNo: number; total: number; pickupTime?: string };
 
 type Line = { key: string; p: Product; variant: number; qty: number; sum: number };
 type GiftLine = Pick<Line, "p" | "qty">;
@@ -67,6 +68,17 @@ export const useShop = () => {
   const c = useContext(Ctx);
   if (!c) throw new Error("useShop outside <Shop>");
   return c;
+};
+
+const ORDERS_KEY = "505-orders";
+type OrderRef = { no: number; token: string };
+const readOrderRefs = (): OrderRef[] => {
+  try {
+    const refs = JSON.parse(localStorage.getItem(ORDERS_KEY) ?? "[]");
+    return Array.isArray(refs) ? refs : [];
+  } catch {
+    return [];
+  }
 };
 
 const CART_KEY = "505-cart";
@@ -232,6 +244,9 @@ export default function Shop({ children }: { children: React.ReactNode }) {
           <button className="cartbtn cartbtn--help" onClick={() => setSheet("contact")} aria-label="Biz bilan bog'lanish">
             <Headset size={22} />
           </button>
+          <button className="cartbtn cartbtn--help" onClick={() => setSheet("orders")} aria-label="Buyurtmalarim">
+            <ClipboardList size={22} />
+          </button>
           <button id="cart-button" className="cartbtn" onClick={() => setSheet("cart")} aria-label={`Savat, ${count} ta mahsulot`}>
             <ShoppingBag size={22} />
             {count > 0 && (
@@ -258,6 +273,7 @@ export default function Shop({ children }: { children: React.ReactNode }) {
       {sheet !== "none" && (
         <div className="sheet-backdrop" onClick={() => sheet !== "success" && setSheet("none")}>
           <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            {sheet === "orders" && <OrdersView onClose={() => setSheet("none")} />}
             {sheet === "contact" && <ContactView onClose={() => setSheet("none")} />}
             {sheet === "cart" && (
               <CartView soldOutIds={settings.stopList} lines={lines} gifts={gifts} total={total} promoOff={promoOff} change={change} onClear={() => setCart({})} onClose={() => setSheet("none")} onNext={() => setSheet("checkout")} />
@@ -272,6 +288,13 @@ export default function Shop({ children }: { children: React.ReactNode }) {
                 onBack={() => setSheet("cart")}
                 onContact={() => setSheet("contact")}
                 onDone={(o) => {
+                  if (o.trackingToken) {
+                    try {
+                      localStorage.setItem(ORDERS_KEY, JSON.stringify([
+                        { no: o.orderNo, token: o.trackingToken }, ...readOrderRefs(),
+                      ].slice(0, 30)));
+                    } catch {}
+                  }
                   setOrder(o);
                   setCart({});
                   setSheet("success");
@@ -603,7 +626,7 @@ function Checkout({
         PROFILE_KEY,
         JSON.stringify(forOther || pickup || !point ? { ...readLocalProfile(), name, phone } : { name, phone, address, lat: point.lat, lng: point.lng }),
       );
-      onDone({ orderNo: data.orderNo, total: data.grandTotal ?? data.total, pickupTime: data.pickupTime || undefined });
+      onDone({ trackingToken: data.trackingToken, orderNo: data.orderNo, total: data.grandTotal ?? data.total, pickupTime: data.pickupTime || undefined });
     } catch (err) {
       haptic("error");
       setError(err instanceof Error ? err.message : "Xatolik yuz berdi");
@@ -917,7 +940,7 @@ function Success({
       <div className="success__badge">
         <Check size={44} strokeWidth={3} />
       </div>
-      <h2>Buyurtma qabul qilindi!</h2>
+      <h2>Buyurtma yuborildi!</h2>
       <p className="success__no">#{order.orderNo}</p>
       <p>
         Jami: <b>{formatSum(order.total)}</b>
@@ -958,6 +981,86 @@ const openExternal = (url: string) => {
   if (wa && url.startsWith("http") && wa.openLink) return wa.openLink(url);
   window.open(url, "_blank", "noopener");
 };
+
+type TrackedOrder = Pick<import("@/lib/orderLog").OrderRecord, "no" | "status" | "grandTotal" | "method" | "estimatedReadyAt">;
+
+function OrdersView({ onClose }: { onClose: () => void }) {
+  const [orders, setOrders] = useState<TrackedOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let timeout: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({ initData: getWebApp()?.initData, orders: readOrderRefs() }),
+        });
+        if (!response.ok) throw new Error("Order tracking unavailable");
+        const result = await response.json();
+        setOrders(result.orders);
+        setError(false);
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          timeout = setTimeout(refresh, 10_000);
+        }
+      }
+    }
+    void refresh();
+    const clock = setInterval(() => setNow(Date.now()), 1_000);
+    return () => {
+      controller.abort();
+      clearTimeout(timeout);
+      clearInterval(clock);
+    };
+  }, []);
+
+  return (
+    <>
+      <div className="sheet__head">
+        <h2>Buyurtmalarim</h2>
+        <button className="x" onClick={onClose} aria-label="Yopish"><X size={20} /></button>
+      </div>
+      {loading && <p className="empty" role="status">Buyurtmalar yuklanmoqda…</p>}
+      {error && <p className="empty" role="status">Holatni yangilab bo‘lmadi. Qayta tekshirilmoqda…</p>}
+      {!loading && !error && orders.length === 0 && <p className="empty">Hozircha buyurtmalar yo‘q.</p>}
+      {orders.length > 0 && (
+        <ul className="lines">
+          {orders.map((order) => {
+            const labels = {
+              new: "Tasdiqlanishi kutilmoqda",
+              accepted: "Tayyorlanmoqda",
+              delivering: order.method === "pickup" ? "Olib ketishga tayyor" : "Yo‘lda",
+              delivered: order.method === "pickup" ? "Topshirildi" : "Yetkazildi",
+              cancelled: "Bekor qilindi",
+            };
+            const seconds = Math.max(0, Math.ceil(((order.estimatedReadyAt ?? now) - now) / 1_000));
+            const countdown = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+            return (
+              <li className="line summary" key={order.no}>
+                <div><b>#{order.no}</b><span>{formatSum(order.grandTotal)}</span></div>
+                <div>{labels[order.status]}</div>
+                {order.status === "accepted" && order.estimatedReadyAt && (
+                  <div>
+                    {seconds > 0 ? `Taxminiy tayyorlanish vaqti: ${countdown}` : "Taxminiy vaqt tugadi. Holat yangilanishi kutilmoqda."}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
 
 function ContactView({ onClose }: { onClose: () => void }) {
   const tgUrl = CONTACT.telegram ? `https://t.me/${CONTACT.telegram.replace(/^@/, "")}` : "";

@@ -30,6 +30,10 @@ Next.js ilova. Bitta kod ham oddiy sayt, ham Telegram Mini App bo'lib ishlaydi. 
 7. Guruhda `/chatid` yozing — bot guruh ID sini beradi (masalan `-1001234567890`). Uni `TELEGRAM_ORDERS_CHAT_ID` ga qo'yib, yana deploy qiling.
 8. (Ixtiyoriy) @BotFather → `/newapp` orqali Mini App'ni ro'yxatdan o'tkazib, `t.me/<bot>/<app>` havolasini olish mumkin.
 
+## Olib ketish buyurtmalari
+
+Alohida Telegram superguruhida Topics funksiyasini yoqing va botga topic boshqarish ruxsatini bering. Guruh ID sini `TELEGRAM_PICKUP_CHAT_ID` ga kiriting. `/pickuptopic` buyrug‘i «Olib ketish» topicini yaratadi. Birinchi olib ketish buyurtmasi kelganda ham bot topicni avtomatik yaratadi. Alohida guruh sozlanmaganda, buyurtma asosiy buyurtmalar guruhidagi «Olib ketish» topiciga yuboriladi.
+
 ## Mahalliy ishga tushirish
 
 ```bash

@@ -27,6 +27,9 @@ export type OrderRecord = {
   payment: string;
   status: "new" | OrderStatus;
   statusBy?: string;
+  trackingToken?: string;
+  estimatedReadyAt?: number;
+  scheduledPickupAt?: number;
   msg?: { chatId: string; messageId: number; threadId?: number };
 };
 
@@ -46,10 +49,22 @@ export const getOrder = async (no: number | string): Promise<OrderRecord | null>
   return raw ? (JSON.parse(raw) as OrderRecord) : null;
 };
 
-export const updateOrder = async (no: number | string, patch: Partial<OrderRecord>) => {
+export const updateOrder = async (no: number | string, patch: Partial<OrderRecord>, expectedStatus?: OrderRecord["status"]) => {
   const cur = await getOrder(no);
   if (!cur) return null;
   const next = { ...cur, ...patch };
+  if (expectedStatus) {
+    const updated = await redisCmd<number>(["EVAL", `
+      local current = redis.call("GET", KEYS[1])
+      if not current then return 0 end
+      local order = cjson.decode(current)
+      if order.status ~= ARGV[1] then return 0 end
+      for field, value in pairs(cjson.decode(ARGV[2])) do order[field] = value end
+      redis.call("SET", KEYS[1], cjson.encode(order), "EX", ARGV[3])
+      return 1
+    `, 1, key(no), expectedStatus, JSON.stringify(patch), TTL]);
+    return updated ? next : null;
+  }
   await redisCmd(["SET", key(no), JSON.stringify(next), "EX", TTL]);
   return next;
 };

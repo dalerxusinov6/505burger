@@ -1,6 +1,7 @@
 import { CUSTOMER_TEXT, STATUS_LABEL, keyboardFor, type OrderStatus } from "./orderStatus";
 import { messageLink, topicId } from "./ordersChat";
-import { getOrder, updateOrder } from "./orderLog";
+import { getOrder, updateOrder, type OrderRecord } from "./orderLog";
+import { getSettings } from "./settingsServer";
 import { formatSum } from "./menu";
 import { escapeHtml, tg } from "./telegram";
 
@@ -18,14 +19,22 @@ export const applyStatus = async ({ orderNo, status, by, group, customerChatId }
   const g = group ?? rec?.msg;
   const customer = customerChatId && customerChatId !== "0" ? customerChatId : rec?.tgId ? String(rec.tgId) : "";
 
+  if (rec) {
+    const allowed: Record<OrderRecord["status"], OrderStatus[]> = { new: ["accepted", "cancelled"], accepted: ["delivering", "cancelled"], delivering: ["delivered"], delivered: [], cancelled: [] };
+    if (!allowed[rec.status].includes(status)) return;
+    if (group && rec.msg && (group.chatId !== rec.msg.chatId || group.messageId !== rec.msg.messageId)) return;
+    const estimatedReadyAt = status === "accepted"
+      ? Math.max(Date.now() + (await getSettings()).prepMinutes * 60_000, rec.scheduledPickupAt ?? 0)
+      : rec.estimatedReadyAt;
+    if (!(await updateOrder(orderNo, { status, statusBy: by, estimatedReadyAt }, rec.status))) return;
+  }
   if (g) {
     await tg("editMessageReplyMarkup", {
       chat_id: g.chatId,
       message_id: g.messageId,
-      reply_markup: keyboardFor(status, orderNo, customer || 0, by),
+      reply_markup: keyboardFor(status, orderNo, customer || 0, by, rec?.method === "pickup"),
     }).catch(() => {});
   }
-  if (rec) await updateOrder(orderNo, { status, statusBy: by }).catch(() => {});
 
   if ((status === "delivered" || status === "cancelled") && g) {
     const thread = await topicId(g.chatId, "done");
@@ -52,6 +61,10 @@ export const applyStatus = async ({ orderNo, status, by, group, customerChatId }
     }
   }
 
-  const msg = CUSTOMER_TEXT[status];
+  const msg = rec?.method === "pickup" && status === "delivering"
+    ? "✅ Buyurtmangiz #{n} olib ketishga tayyor!"
+    : rec?.method === "pickup" && status === "delivered"
+      ? "✔️ Buyurtmangiz #{n} topshirildi. Yoqimli ishtaha!"
+      : CUSTOMER_TEXT[status];
   if (msg && customer) await tg("sendMessage", { chat_id: customer, text: msg.replace("{n}", orderNo) }).catch(() => {});
 };

@@ -1,7 +1,7 @@
 export type OrderStatus = "accepted" | "delivering" | "delivered" | "cancelled";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
-  accepted: "✅ Qabul qilindi",
+  accepted: "🍳 Tayyorlanmoqda",
   delivering: "🚗 Yo'lda",
   delivered: "✔️ Yetkazildi",
   cancelled: "❌ Bekor qilindi",
@@ -23,10 +23,11 @@ export const keyboardFor = (
   orderNo: number | string,
   chatId: number | string,
   by?: string,
+  pickup = false,
 ) => {
   const rows: { text: string; callback_data: string }[][] = [];
   if (status !== "new") {
-    rows.push([{ text: `${STATUS_LABEL[status]}${by ? ` — ${by}` : ""}`, callback_data: "noop" }]);
+    rows.push([{ text: `${pickup && status === "delivering" ? "✅ Olib ketishga tayyor" : pickup && status === "delivered" ? "✔️ Topshirildi" : STATUS_LABEL[status]}${by ? ` — ${by}` : ""}`, callback_data: "noop" }]);
   }
   if (status === "new") {
     rows.push([
@@ -35,11 +36,11 @@ export const keyboardFor = (
     ]);
   } else if (status === "accepted") {
     rows.push([
-      { text: "🚗 Yo'lga chiqdi", callback_data: cb("delivering", orderNo, chatId) },
+      { text: pickup ? "✅ Olib ketishga tayyor" : "🚗 Yo'lga chiqdi", callback_data: cb("delivering", orderNo, chatId) },
       { text: "❌ Bekor", callback_data: cb("cancelled", orderNo, chatId) },
     ]);
   } else if (status === "delivering") {
-    rows.push([{ text: "✔️ Yetkazildi", callback_data: cb("delivered", orderNo, chatId) }]);
+    rows.push([{ text: pickup ? "✔️ Topshirildi" : "✔️ Yetkazildi", callback_data: cb("delivered", orderNo, chatId) }]);
   }
   return { inline_keyboard: rows };
 };
