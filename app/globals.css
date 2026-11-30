@@ -313,6 +313,14 @@ svg { flex: none; }
 .summary div { display: flex; justify-content: space-between; gap: 10px; }
 .summary div span:last-child { white-space: nowrap; font-weight: 700; }
 .summary__delivery { border-top: 1px dashed #dcd2d0; padding-top: 8px; margin-top: 2px; }
+.order-tracking { border: 1px solid var(--line); }
+.order-tracking--active { background: var(--ketchup-soft); border-color: var(--ketchup); }
+.order-tracking__timer {
+  display: block; text-align: center; font-size: clamp(2.5rem, 12vw, 4rem);
+  font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1;
+  margin-block: 6px 10px;
+}
+.order-tracking__badge { color: var(--ketchup-deep); }
 .error { margin: 0; background: var(--ketchup-soft); color: var(--ketchup-deep); font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: var(--r-sm); animation: shake 0.35s; }
 @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 

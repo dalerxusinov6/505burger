@@ -983,6 +983,7 @@ const openExternal = (url: string) => {
 };
 
 type TrackedOrder = Pick<import("@/lib/orderLog").OrderRecord, "no" | "status" | "grandTotal" | "method" | "estimatedReadyAt">;
+const isActiveOrder = ({ status }: TrackedOrder) => status !== "delivered" && status !== "cancelled";
 
 function OrdersView({ onClose }: { onClose: () => void }) {
   const [orders, setOrders] = useState<TrackedOrder[]>([]);
@@ -1034,7 +1035,7 @@ function OrdersView({ onClose }: { onClose: () => void }) {
       {!loading && !error && orders.length === 0 && <p className="empty">Hozircha buyurtmalar yo‘q.</p>}
       {orders.length > 0 && (
         <ul className="lines">
-          {orders.map((order) => {
+          {[...orders].sort((a, b) => Number(isActiveOrder(b)) - Number(isActiveOrder(a))).map((order) => {
             const labels = {
               new: "Tasdiqlanishi kutilmoqda",
               accepted: "Tayyorlanmoqda",
@@ -1044,14 +1045,17 @@ function OrdersView({ onClose }: { onClose: () => void }) {
             };
             const seconds = Math.max(0, Math.ceil(((order.estimatedReadyAt ?? now) - now) / 1_000));
             const countdown = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+            const hasCountdown = order.status === "accepted" && Boolean(order.estimatedReadyAt);
             return (
-              <li className="line summary" key={order.no}>
+              <li className={`summary order-tracking${isActiveOrder(order) ? " order-tracking--active" : ""}`} key={order.no}>
+                {hasCountdown && <time className="order-tracking__timer" dateTime={`PT${seconds}S`}>{countdown}</time>}
+                <div>
+                  <b>{labels[order.status]}</b>
+                  {isActiveOrder(order) && <span className="order-tracking__badge">Faol</span>}
+                </div>
                 <div><b>#{order.no}</b><span>{formatSum(order.grandTotal)}</span></div>
-                <div>{labels[order.status]}</div>
-                {order.status === "accepted" && order.estimatedReadyAt && (
-                  <div>
-                    {seconds > 0 ? `Taxminiy tayyorlanish vaqti: ${countdown}` : "Taxminiy vaqt tugadi. Holat yangilanishi kutilmoqda."}
-                  </div>
+                {hasCountdown && (
+                  <small>{seconds > 0 ? "Taxminiy tayyorlanish vaqti" : "Taxminiy vaqt tugadi. Holat yangilanishi kutilmoqda."}</small>
                 )}
               </li>
             );
