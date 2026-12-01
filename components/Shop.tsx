@@ -470,7 +470,8 @@ function Checkout({
   const [sending, setSending] = useState(false);
   const [canRequestContact, setCanRequestContact] = useState(false);
   const [editingMe, setEditingMe] = useState(true);
-  const [forOther, setForOther] = useState(false);
+  const [deliveryForOther, setForOther] = useState(false);
+  const forOther = !pickup && deliveryForOther;
   const [rName, setRName] = useState("");
   const [rPhone, setRPhone] = useState("");
 
@@ -692,14 +693,16 @@ function Checkout({
           </button>
         </div>
 
-        <div className="seg seg--who" role="tablist">
-          <button type="button" className={!forOther ? "on" : ""} onClick={() => switchWho(false)}>
-            <User size={18} /> O&apos;zimga
-          </button>
-          <button type="button" className={forOther ? "on" : ""} onClick={() => switchWho(true)}>
-            <Gift size={18} /> Boshqa odamga
-          </button>
-        </div>
+        {!pickup && (
+          <div className="seg seg--who" role="tablist">
+            <button type="button" className={!forOther ? "on" : ""} onClick={() => switchWho(false)}>
+              <User size={18} /> O&apos;zimga
+            </button>
+            <button type="button" className={forOther ? "on" : ""} onClick={() => switchWho(true)}>
+              <Gift size={18} /> Boshqa odamga
+            </button>
+          </div>
+        )}
 
         {!editingMe ? (
           <div className="me">
@@ -766,7 +769,7 @@ function Checkout({
         )}
 
         {pickup ? (
-          <PickupPicker slots={slots} slot={slot} onSlot={setSlot} forOther={forOther} settings={settings} />
+          <PickupPicker slots={slots} slot={slot} onSlot={setSlot} settings={settings} />
         ) : (
           <>
         {!openNow && (
@@ -1125,20 +1128,18 @@ function PickupPicker({
   slots,
   slot,
   onSlot,
-  forOther,
   settings,
 }: {
   slots: ReturnType<typeof pickupSlots>;
   slot: string;
   onSlot: (id: string) => void;
-  forOther: boolean;
   settings: ShopSettings;
 }) {
   const open = isOpenNow(new Date(), settings);
   const day = slots[0]?.day ?? "Bugun";
   return (
     <div className="field">
-      <span>{forOther ? "Qachon olib ketiladi?" : "Qachon olib ketasiz?"}</span>
+      <span>Qachon olib ketasiz?</span>
       <button type="button" className="pickup-store" onClick={() => openExternal(CONTACT.mapUrl)}>
         <MapPin size={20} />
         <span>
