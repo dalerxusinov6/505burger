@@ -17,8 +17,8 @@ export const BANNERS: Banner[] = [
     href: "https://t.me/burger505_bot?start=promo",
   },
   {
-    image: "/banners/qorningiz-ochdimi.jpg",
-    alt: "Qorningiz ochdimi? Issiq burger va hot-doglar eshigingizgacha. 1,5 km gacha yetkazib berish bepul.",
+    image: "/banners/qorningiz-ochdimi-1km.jpg",
+    alt: "Qorningiz ochdimi? Issiq burger va hot-doglar eshigingizgacha. 1 km gacha yetkazib berish bepul.",
     href: "#cat-burger",
   },
   {
@@ -47,8 +47,8 @@ export const BANNERS: Banner[] = [
     href: "/product/doner",
   },
   {
-    image: "/banners/yetkazib-berish.jpg",
-    alt: "Yetkazib beramiz: do'kondan 1,5 km gacha bepul, 4,5 km gacha Yandex orqali.",
+    image: "/banners/yetkazib-berish-1km.jpg",
+    alt: "Yetkazib beramiz: do'kondan 1 km gacha bepul, 4,5 km gacha Yandex orqali.",
     href: "#cat-burger",
   },
 ];

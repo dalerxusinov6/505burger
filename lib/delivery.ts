@@ -6,7 +6,7 @@ export const STORE = {
   address: "Toshkent, Katta Xirmontepa ko'chasi",
 };
 
-export const FREE_RADIUS_KM = 1.5; // o'z kuryerlarimiz, bepul
+export const FREE_RADIUS_KM = 1; // o'z kuryerlarimiz, bepul
 export const MAX_RADIUS_KM = 4.5; // Yandex orqali, mijoz to'laydi
 
 // Fallback estimate for Yandex delivery when YANDEX_DELIVERY_TOKEN is not set.

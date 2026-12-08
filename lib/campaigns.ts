@@ -11,7 +11,7 @@ export const SLOT_INFO: Record<Slot, { title: string; tashkentTime: string }> = 
 export const CAMPAIGNS: Record<Slot, Campaign[]> = {
   lunch: [
     {
-      image: "/banners/qorningiz-ochdimi.jpg",
+      image: "/banners/qorningiz-ochdimi-1km.jpg",
       text: "🍔 <b>Qorningiz ochdimi?</b>\nTushlikka yarim soat qoldi. Hozir buyurtma bersangiz, burger issiq holda yetib boradi!",
       button: "🍔 Tushlikka buyurtma",
       path: "/",
@@ -23,8 +23,8 @@ export const CAMPAIGNS: Record<Slot, Campaign[]> = {
       path: "/product/burger-classic",
     },
     {
-      image: "/banners/yetkazib-berish.jpg",
-      text: "🛵 <b>Tushlik ofisingizga</b>\nDo'kondan 1,5 km gacha yetkazib berish bepul. Hamkasblaringiz bilan birga buyurtma qiling!",
+      image: "/banners/yetkazib-berish-1km.jpg",
+      text: "🛵 <b>Tushlik ofisingizga</b>\nDo'kondan 1 km gacha yetkazib berish bepul. Hamkasblaringiz bilan birga buyurtma qiling!",
       button: "🛵 Menyuni ochish",
       path: "/",
     },

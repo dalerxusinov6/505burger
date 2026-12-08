@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000",
   ),
   title: "505 Burger — burger va hot-doglar, tez yetkazib berish",
-  description: "Burgerlar, hot-doglar va gazaklar. 1,5 km gacha bepul yetkazib berish.",
+  description: "Burgerlar, hot-doglar va gazaklar. 1 km gacha bepul yetkazib berish.",
   icons: { icon: "/icon.png", apple: "/icon.png" },
   openGraph: { images: ["/logo.png"] },
 };

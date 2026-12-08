@@ -47,7 +47,7 @@ Bot sozlanmagan bo'lsa, buyurtmalar guruhga emas, terminal logiga yoziladi (faqa
 
 - **Bot bildirishnomalari**: kuniga 3 marta — 12:30, 16:30, 19:00 (Toshkent), `vercel.json` (UTC). Matn, rasm va tugmalar: `lib/campaigns.ts`. Admin botda `/preview` bilan hammasini ko'radi.
 - **Narx va mahsulotlar**: `lib/menu.ts`; rasmlar `public/products/`
-- **Yetkazib berish**: `lib/delivery.ts` → do'kon koordinatasi (`STORE`), `FREE_RADIUS_KM` (bepul, 1,5 km), `MAX_RADIUS_KM` (Yandex, 4,5 km), `YANDEX_ESTIMATE` (taxminiy narx formulasi). Haqiqiy Yandex Dostavka narxi uchun `YANDEX_DELIVERY_TOKEN` (Yandex Go biznes kabineti OAuth tokeni)
+- **Yetkazib berish**: `lib/delivery.ts` → do'kon koordinatasi (`STORE`), `FREE_RADIUS_KM` (bepul, 1 km), `MAX_RADIUS_KM` (Yandex, 4,5 km), `YANDEX_ESTIMATE` (taxminiy narx formulasi). Haqiqiy Yandex Dostavka narxi uchun `YANDEX_DELIVERY_TOKEN` (Yandex Go biznes kabineti OAuth tokeni)
 - **Bannerlar** (bosh sahifadagi aylanuvchi slaydlar): `lib/banners.ts`
 - **Mahsulot sahifalari**: `/product/<id>` — `lib/menu.ts` dagi har bir mahsulot uchun avtomatik yaratiladi
 - **Yandex Maps**: kalitsiz ishlaydi. `NEXT_PUBLIC_YANDEX_MAPS_KEY` qo'shilsa (developer.tech.yandex.ru → JavaScript API va HTTP Geokoder), xaritada bosilgan joyning ko'cha manzili avtomatik chiqadi

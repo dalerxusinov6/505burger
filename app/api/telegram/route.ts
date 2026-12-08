@@ -96,7 +96,7 @@ async function onMessage(m: NonNullable<Update["message"]>, url: string) {
     await addSubscriber(m.chat.id);
     if (m.from) await rememberUser(m.from).catch((e) => console.warn("remember user failed", e));
     const name = escapeHtml(m.from?.first_name ?? "do'stim");
-    const caption = `Assalomu alaykum, ${name}! 🍔\n\n<b>505 Burger</b>ga xush kelibsiz. Issiq burger, hot-dog va gazaklarni yetkazib beramiz:\n🛵 1,5 km gacha — bepul\n🚕 4,5 km gacha — Yandex orqali\n\n🎁 <b>Birinchi buyurtmangizga 10% chegirma!</b>\n\nPastdagi tugmani bosib buyurtma bering 👇\n\n<i>Kuniga 2–3 marta mazali takliflar yuboramiz. O'chirish uchun: /stop</i>`;
+    const caption = `Assalomu alaykum, ${name}! 🍔\n\n<b>505 Burger</b>ga xush kelibsiz. Issiq burger, hot-dog va gazaklarni yetkazib beramiz:\n🛵 1 km gacha — bepul\n🚕 4,5 km gacha — Yandex orqali\n\n🎁 <b>Birinchi buyurtmangizga 10% chegirma!</b>\n\nPastdagi tugmani bosib buyurtma bering 👇\n\n<i>Kuniga 2–3 marta mazali takliflar yuboramiz. O'chirish uchun: /stop</i>`;
     try {
       await tg("sendPhoto", {
         chat_id: m.chat.id,
