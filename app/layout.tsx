@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   ),
   title: "505 Burger — burger va hot-doglar, tez yetkazib berish",
   description: "Burgerlar, hot-doglar va gazaklar. 1 km gacha bepul yetkazib berish.",
-  icons: { icon: "/icon.png", apple: "/icon.png" },
+  icons: { icon: "/icon-burger.png", apple: "/icon-burger.png" },
   openGraph: { images: ["/logo.png"] },
 };
 

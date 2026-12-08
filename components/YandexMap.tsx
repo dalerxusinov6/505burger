@@ -72,7 +72,7 @@ export default function YandexMap({ value, onChange, onAddress }: Props) {
         });
         const store = new ymaps.Placemark(STORE_POS, { hintContent: STORE.address }, {
           iconLayout: "default#image",
-          iconImageHref: "/icon.png",
+          iconImageHref: "/icon-burger.png",
           iconImageSize: [28, 28],
           iconImageOffset: [-14, -14],
           interactivityModel: "default#transparent",
